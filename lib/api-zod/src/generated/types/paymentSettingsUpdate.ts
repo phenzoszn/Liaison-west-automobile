@@ -14,4 +14,18 @@ export interface PaymentSettingsUpdate {
   acceptedPaymentMethods?: string[];
   installmentEnabled?: boolean;
   fullPaymentEnabled?: boolean;
+  btcAddress?: string | null;
+  ethAddress?: string | null;
+  usdcAddress?: string | null;
+  usdtAddress?: string | null;
+  paypalEmail?: string | null;
+  cashappHandle?: string | null;
+  zelleInfo?: string | null;
+  chimeHandle?: string | null;
+  venmoHandle?: string | null;
+  wireBankName?: string | null;
+  wireRoutingNumber?: string | null;
+  wireAccountNumber?: string | null;
+  wireSwiftCode?: string | null;
+  wireAccountName?: string | null;
 }

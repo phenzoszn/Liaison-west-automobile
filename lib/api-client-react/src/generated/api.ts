@@ -3271,6 +3271,83 @@ export function useGetRecentActivity<TData = Awaited<ReturnType<typeof getRecent
 
 
 
+export const getGetPublicPaymentSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/payment-settings/public`
+}
+
+/**
+ * @summary Get public payment info (no auth required)
+ */
+export const getPublicPaymentSettings = async ( options?: RequestInit): Promise<PaymentSettings> => {
+
+  return customFetch<PaymentSettings>(getGetPublicPaymentSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicPaymentSettingsQueryKey = () => {
+    return [
+    `/api/admin/payment-settings/public`
+    ] as const;
+    }
+
+
+export const getGetPublicPaymentSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicPaymentSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicPaymentSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicPaymentSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicPaymentSettings>>> = ({ signal }) => getPublicPaymentSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicPaymentSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicPaymentSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicPaymentSettings>>>
+export type GetPublicPaymentSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get public payment info (no auth required)
+ */
+
+export function useGetPublicPaymentSettings<TData = Awaited<ReturnType<typeof getPublicPaymentSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicPaymentSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicPaymentSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getGetPaymentSettingsUrl = () => {
 
 

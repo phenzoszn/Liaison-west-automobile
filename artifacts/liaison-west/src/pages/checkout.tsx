@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Layout } from "@/components/layout";
 import { useAuth } from "@/hooks/use-auth";
 import {
   useGetCart, getGetCartQueryKey, useCreateOrder, useCalculateLoan,
-  useGetPublicSiteSettings,
+  useGetPublicSiteSettings, useGetPublicPaymentSettings,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import {
   ShieldCheck, Lock, CheckCircle2, CreditCard, Landmark,
   Bitcoin, ChevronRight, AlertCircle, Loader2, BadgeCheck,
-  Truck, Store, MapPin, Package
+  Truck, Store, MapPin, Settings
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -32,19 +32,19 @@ interface CreditCheckData {
   downPaymentPct: string;
 }
 
-const DIGITAL_METHODS: { id: DigitalMethod; label: string; color: string; instruction: string }[] = [
-  { id: "paypal", label: "PayPal", color: "#003087", instruction: "Send to: payments@liaisonwest.com (Friends & Family)" },
-  { id: "cashapp", label: "Cash App", color: "#00D54B", instruction: "Send to $LiaisonWestAuto on Cash App" },
-  { id: "zelle", label: "Zelle", color: "#6D1ED4", instruction: "Send via Zelle to: zelle@liaisonwest.com" },
-  { id: "chime", label: "Chime", color: "#1DA462", instruction: "Send via Chime to: chime@liaisonwest.com" },
-  { id: "venmo", label: "Venmo", color: "#3D95CE", instruction: "Send to @LiaisonWest on Venmo" },
-];
+const DIGITAL_METHOD_LABELS: Record<DigitalMethod, string> = {
+  paypal: "PayPal",
+  cashapp: "Cash App",
+  zelle: "Zelle",
+  chime: "Chime",
+  venmo: "Venmo",
+};
 
-const CRYPTO_METHODS: { id: CryptoMethod; label: string; symbol: string; address: string }[] = [
-  { id: "bitcoin", label: "Bitcoin", symbol: "BTC", address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" },
-  { id: "ethereum", label: "Ethereum", symbol: "ETH", address: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F" },
-  { id: "usdc", label: "USD Coin", symbol: "USDC", address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
-  { id: "usdt", label: "Tether", symbol: "USDT", address: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+const CRYPTO_METHOD_META: { id: CryptoMethod; label: string; symbol: string }[] = [
+  { id: "bitcoin", label: "Bitcoin", symbol: "BTC" },
+  { id: "ethereum", label: "Ethereum", symbol: "ETH" },
+  { id: "usdc", label: "USD Coin", symbol: "USDC" },
+  { id: "usdt", label: "Tether", symbol: "USDT" },
 ];
 
 const CREDIT_TIERS = [
@@ -105,6 +105,8 @@ export default function Checkout() {
   const { data: cart, isLoading } = useGetCart({
     query: { enabled: !!user && !isSuccess, queryKey: getGetCartQueryKey() },
   });
+
+  const { data: paymentSettings } = useGetPublicPaymentSettings({ query: { queryKey: ["public-payment-settings"] } });
 
   const calcLoanMutation = useCalculateLoan({});
 
@@ -258,8 +260,22 @@ export default function Checkout() {
     );
   }
 
-  const selectedCrypto = CRYPTO_METHODS.find((c) => c.id === cryptoMethod)!;
-  const selectedDigital = DIGITAL_METHODS.find((d) => d.id === digitalMethod)!;
+  const cryptoAddressMap: Record<CryptoMethod, string | null | undefined> = {
+    bitcoin: paymentSettings?.btcAddress,
+    ethereum: paymentSettings?.ethAddress,
+    usdc: paymentSettings?.usdcAddress,
+    usdt: paymentSettings?.usdtAddress,
+  };
+  const digitalHandleMap: Record<DigitalMethod, string | null | undefined> = {
+    paypal: paymentSettings?.paypalEmail,
+    cashapp: paymentSettings?.cashappHandle,
+    zelle: paymentSettings?.zelleInfo,
+    chime: paymentSettings?.chimeHandle,
+    venmo: paymentSettings?.venmoHandle,
+  };
+  const selectedCryptoAddress = cryptoAddressMap[cryptoMethod] || "Address not configured — contact support";
+  const selectedCryptoMeta = CRYPTO_METHOD_META.find((c) => c.id === cryptoMethod)!;
+  const selectedDigitalHandle = digitalHandleMap[digitalMethod] || "Handle not configured — contact support";
   const creditTier = creditScore !== null ? getCreditTier(creditScore) : null;
 
   return (
@@ -657,18 +673,25 @@ export default function Checkout() {
                 <div className="space-y-4">
                   <div className="bg-amber-500/8 border border-amber-500/25 rounded-xl p-4 flex gap-3">
                     <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-                    <div>
+                    <div className="flex-1">
                       <p className="text-amber-400 font-semibold text-sm mb-1">Bank Wire Instructions</p>
                       <p className="text-white/50 text-xs leading-relaxed">Initiate a wire transfer from your bank using the details below. Your order will be confirmed within 1–2 business days after funds are received. Include your name in the memo field.</p>
                     </div>
+                    {user?.role === "admin" && (
+                      <Link href="/admin/payment-settings">
+                        <button className="flex-shrink-0 flex items-center gap-1 px-2 py-1 bg-white/8 border border-white/15 rounded-lg text-xs text-white/50 hover:bg-white/15 transition-all">
+                          <Settings className="w-3 h-3" /> Edit
+                        </button>
+                      </Link>
+                    )}
                   </div>
                   <div className="bg-white/3 border border-white/8 rounded-xl p-5 space-y-3 font-mono text-sm">
                     {[
-                      ["Bank Name", "Chase Bank"],
-                      ["Account Name", "Liaison West Automobiles LLC"],
-                      ["Routing Number", "021000021"],
-                      ["Account Number", "8847290031"],
-                      ["SWIFT / BIC", "CHASUS33"],
+                      ["Bank Name", paymentSettings?.wireBankName || "—"],
+                      ["Account Name", paymentSettings?.wireAccountName || "—"],
+                      ["Routing Number", paymentSettings?.wireRoutingNumber || "—"],
+                      ["Account Number", paymentSettings?.wireAccountNumber || "—"],
+                      ["SWIFT / BIC", paymentSettings?.wireSwiftCode || "—"],
                       ["Reference", `ORDER-${user?.id ?? "XXXX"}`],
                     ].map(([label, value]) => (
                       <div key={label} className="flex justify-between gap-4">
@@ -677,37 +700,48 @@ export default function Checkout() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-white/30 text-xs">
-                    For international wires, use SWIFT code CHASUS33. Wire transfer fees may apply from your bank.
-                  </p>
+                  {paymentSettings?.wireSwiftCode && (
+                    <p className="text-white/30 text-xs">
+                      For international wires, use SWIFT code {paymentSettings.wireSwiftCode}. Wire transfer fees may apply from your bank.
+                    </p>
+                  )}
                 </div>
               )}
 
               {/* ── CRYPTO ── */}
               {paymentGroup === "crypto" && (
                 <div className="space-y-4">
-                  <div className="flex gap-2 flex-wrap">
-                    {CRYPTO_METHODS.map((c) => (
-                      <button
-                        key={c.id}
-                        onClick={() => setCryptoMethod(c.id)}
-                        className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-                          cryptoMethod === c.id
-                            ? "bg-white/10 border-white/30 text-white"
-                            : "bg-white/3 border-white/8 text-white/40 hover:border-white/20"
-                        }`}
-                      >
-                        {c.symbol}
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-2 flex-wrap">
+                      {CRYPTO_METHOD_META.map((c) => (
+                        <button
+                          key={c.id}
+                          onClick={() => setCryptoMethod(c.id)}
+                          className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
+                            cryptoMethod === c.id
+                              ? "bg-white/10 border-white/30 text-white"
+                              : "bg-white/3 border-white/8 text-white/40 hover:border-white/20"
+                          }`}
+                        >
+                          {c.symbol}
+                        </button>
+                      ))}
+                    </div>
+                    {user?.role === "admin" && (
+                      <Link href="/admin/payment-settings">
+                        <button className="flex items-center gap-1 px-2 py-1 bg-white/8 border border-white/15 rounded-lg text-xs text-white/50 hover:bg-white/15 transition-all">
+                          <Settings className="w-3 h-3" /> Edit
+                        </button>
+                      </Link>
+                    )}
                   </div>
                   <div className="bg-white/3 border border-white/8 rounded-xl p-5">
-                    <p className="text-white/40 text-xs uppercase tracking-wider mb-2">{selectedCrypto.label} Address</p>
+                    <p className="text-white/40 text-xs uppercase tracking-wider mb-2">{selectedCryptoMeta.label} Address</p>
                     <div className="flex items-center gap-3">
-                      <p className="text-white font-mono text-sm break-all flex-1">{selectedCrypto.address}</p>
+                      <p className="text-white font-mono text-sm break-all flex-1">{selectedCryptoAddress}</p>
                       <button
                         onClick={() => {
-                          navigator.clipboard.writeText(selectedCrypto.address);
+                          navigator.clipboard.writeText(selectedCryptoAddress);
                           setCopiedAddress(true);
                           setTimeout(() => setCopiedAddress(false), 2000);
                         }}
@@ -720,7 +754,7 @@ export default function Checkout() {
                   <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 flex gap-3">
                     <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                     <p className="text-white/50 text-xs leading-relaxed">
-                      Send exactly {fmt(amountDueToday)} worth of {selectedCrypto.symbol} to the address above. Orders are confirmed after 3 network confirmations. Do not send from an exchange.
+                      Send exactly {fmt(amountDueToday)} worth of {selectedCryptoMeta.symbol} to the address above. Orders are confirmed after 3 network confirmations. Do not send from an exchange.
                     </p>
                   </div>
                 </div>
@@ -729,30 +763,41 @@ export default function Checkout() {
               {/* ── DIGITAL WALLETS ── */}
               {paymentGroup === "digital" && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {DIGITAL_METHODS.map((d) => (
-                      <button
-                        key={d.id}
-                        onClick={() => setDigitalMethod(d.id)}
-                        className={`p-4 rounded-xl border-2 transition-all text-center font-semibold text-sm ${
-                          digitalMethod === d.id
-                            ? "border-white bg-white/8 text-white"
-                            : "border-white/10 text-white/40 hover:border-white/25 hover:text-white/70"
-                        }`}
-                      >
-                        {d.label}
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between">
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 flex-1">
+                      {(Object.keys(DIGITAL_METHOD_LABELS) as DigitalMethod[]).map((id) => (
+                        <button
+                          key={id}
+                          onClick={() => setDigitalMethod(id)}
+                          className={`p-3 rounded-xl border-2 transition-all text-center font-semibold text-xs ${
+                            digitalMethod === id
+                              ? "border-white bg-white/8 text-white"
+                              : "border-white/10 text-white/40 hover:border-white/25 hover:text-white/70"
+                          }`}
+                        >
+                          {DIGITAL_METHOD_LABELS[id]}
+                        </button>
+                      ))}
+                    </div>
+                    {user?.role === "admin" && (
+                      <Link href="/admin/payment-settings" className="ml-3 flex-shrink-0">
+                        <button className="flex items-center gap-1 px-2 py-1 bg-white/8 border border-white/15 rounded-lg text-xs text-white/50 hover:bg-white/15 transition-all">
+                          <Settings className="w-3 h-3" /> Edit
+                        </button>
+                      </Link>
+                    )}
                   </div>
                   <div className="bg-white/3 border border-white/8 rounded-xl p-5">
-                    <p className="text-white/40 text-xs uppercase tracking-wider mb-2">Instructions for {selectedDigital.label}</p>
-                    <p className="text-white font-medium mb-3">{selectedDigital.instruction}</p>
+                    <p className="text-white/40 text-xs uppercase tracking-wider mb-2">
+                      Send via {DIGITAL_METHOD_LABELS[digitalMethod]}
+                    </p>
+                    <p className="text-white font-mono text-base break-all mb-3">{selectedDigitalHandle}</p>
                     <div className="flex items-center justify-between pt-3 border-t border-white/8">
                       <span className="text-white/40 text-sm">Amount to send:</span>
                       <span className="text-white font-bold text-xl">{fmt(amountDueToday)}</span>
                     </div>
                     <p className="text-white/30 text-xs mt-3">
-                      Send as "Friends & Family" or "Personal" where applicable to avoid fees. Include your full name in the note.
+                      Send as "Friends &amp; Family" or "Personal" where applicable to avoid fees. Include your full name in the note.
                     </p>
                   </div>
                 </div>

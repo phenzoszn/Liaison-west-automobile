@@ -60,6 +60,20 @@ router.get("/activity", requireAuth, requireRole("admin"), async (req, res) => {
   }
 });
 
+// GET /api/admin/payment-settings/public — no auth required
+router.get("/payment-settings/public", async (req, res) => {
+  try {
+    let [settings] = await db.select().from(paymentSettingsTable).limit(1);
+    if (!settings) {
+      [settings] = await db.insert(paymentSettingsTable).values({}).returning();
+    }
+    res.json({ ...settings, updatedAt: settings.updatedAt.toISOString() });
+  } catch (err) {
+    req.log.error({ err }, "Public payment settings error");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // GET /api/admin/payment-settings
 router.get("/payment-settings", requireAuth, requireRole("admin"), async (req, res) => {
   try {

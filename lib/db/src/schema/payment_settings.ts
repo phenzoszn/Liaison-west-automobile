@@ -1,4 +1,4 @@
-import { pgTable, serial, real, integer, boolean, json, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, real, integer, boolean, json, text, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,6 +11,23 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   acceptedPaymentMethods: json("accepted_payment_methods").$type<string[]>().notNull().default(["visa", "mastercard", "amex", "discover"]),
   installmentEnabled: boolean("installment_enabled").notNull().default(true),
   fullPaymentEnabled: boolean("full_payment_enabled").notNull().default(true),
+  // Crypto addresses
+  btcAddress: text("btc_address"),
+  ethAddress: text("eth_address"),
+  usdcAddress: text("usdc_address"),
+  usdtAddress: text("usdt_address"),
+  // Digital wallet handles
+  paypalEmail: text("paypal_email"),
+  cashappHandle: text("cashapp_handle"),
+  zelleInfo: text("zelle_info"),
+  chimeHandle: text("chime_handle"),
+  venmoHandle: text("venmo_handle"),
+  // Wire transfer info
+  wireBankName: text("wire_bank_name"),
+  wireRoutingNumber: text("wire_routing_number"),
+  wireAccountNumber: text("wire_account_number"),
+  wireSwiftCode: text("wire_swift_code"),
+  wireAccountName: text("wire_account_name"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

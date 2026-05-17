@@ -1309,6 +1309,34 @@ export const GetRecentActivityResponse = zod.array(GetRecentActivityResponseItem
 
 
 /**
+ * @summary Get public payment info (no auth required)
+ */
+export const GetPublicPaymentSettingsResponse = zod.object({
+  "defaultInterestRate": zod.number(),
+  "minDownPaymentPercent": zod.number(),
+  "maxLoanTermMonths": zod.number(),
+  "processingFeePercent": zod.number(),
+  "acceptedPaymentMethods": zod.array(zod.string()),
+  "installmentEnabled": zod.boolean(),
+  "fullPaymentEnabled": zod.boolean(),
+  "btcAddress": zod.string().nullish(),
+  "ethAddress": zod.string().nullish(),
+  "usdcAddress": zod.string().nullish(),
+  "usdtAddress": zod.string().nullish(),
+  "paypalEmail": zod.string().nullish(),
+  "cashappHandle": zod.string().nullish(),
+  "zelleInfo": zod.string().nullish(),
+  "chimeHandle": zod.string().nullish(),
+  "venmoHandle": zod.string().nullish(),
+  "wireBankName": zod.string().nullish(),
+  "wireRoutingNumber": zod.string().nullish(),
+  "wireAccountNumber": zod.string().nullish(),
+  "wireSwiftCode": zod.string().nullish(),
+  "wireAccountName": zod.string().nullish()
+})
+
+
+/**
  * @summary Get payment settings
  */
 export const GetPaymentSettingsResponse = zod.object({
@@ -1318,7 +1346,21 @@ export const GetPaymentSettingsResponse = zod.object({
   "processingFeePercent": zod.number(),
   "acceptedPaymentMethods": zod.array(zod.string()),
   "installmentEnabled": zod.boolean(),
-  "fullPaymentEnabled": zod.boolean()
+  "fullPaymentEnabled": zod.boolean(),
+  "btcAddress": zod.string().nullish(),
+  "ethAddress": zod.string().nullish(),
+  "usdcAddress": zod.string().nullish(),
+  "usdtAddress": zod.string().nullish(),
+  "paypalEmail": zod.string().nullish(),
+  "cashappHandle": zod.string().nullish(),
+  "zelleInfo": zod.string().nullish(),
+  "chimeHandle": zod.string().nullish(),
+  "venmoHandle": zod.string().nullish(),
+  "wireBankName": zod.string().nullish(),
+  "wireRoutingNumber": zod.string().nullish(),
+  "wireAccountNumber": zod.string().nullish(),
+  "wireSwiftCode": zod.string().nullish(),
+  "wireAccountName": zod.string().nullish()
 })
 
 
@@ -1332,7 +1374,21 @@ export const UpdatePaymentSettingsBody = zod.object({
   "processingFeePercent": zod.number().optional(),
   "acceptedPaymentMethods": zod.array(zod.string()).optional(),
   "installmentEnabled": zod.boolean().optional(),
-  "fullPaymentEnabled": zod.boolean().optional()
+  "fullPaymentEnabled": zod.boolean().optional(),
+  "btcAddress": zod.string().nullish(),
+  "ethAddress": zod.string().nullish(),
+  "usdcAddress": zod.string().nullish(),
+  "usdtAddress": zod.string().nullish(),
+  "paypalEmail": zod.string().nullish(),
+  "cashappHandle": zod.string().nullish(),
+  "zelleInfo": zod.string().nullish(),
+  "chimeHandle": zod.string().nullish(),
+  "venmoHandle": zod.string().nullish(),
+  "wireBankName": zod.string().nullish(),
+  "wireRoutingNumber": zod.string().nullish(),
+  "wireAccountNumber": zod.string().nullish(),
+  "wireSwiftCode": zod.string().nullish(),
+  "wireAccountName": zod.string().nullish()
 })
 
 export const UpdatePaymentSettingsResponse = zod.object({
@@ -1342,7 +1398,21 @@ export const UpdatePaymentSettingsResponse = zod.object({
   "processingFeePercent": zod.number(),
   "acceptedPaymentMethods": zod.array(zod.string()),
   "installmentEnabled": zod.boolean(),
-  "fullPaymentEnabled": zod.boolean()
+  "fullPaymentEnabled": zod.boolean(),
+  "btcAddress": zod.string().nullish(),
+  "ethAddress": zod.string().nullish(),
+  "usdcAddress": zod.string().nullish(),
+  "usdtAddress": zod.string().nullish(),
+  "paypalEmail": zod.string().nullish(),
+  "cashappHandle": zod.string().nullish(),
+  "zelleInfo": zod.string().nullish(),
+  "chimeHandle": zod.string().nullish(),
+  "venmoHandle": zod.string().nullish(),
+  "wireBankName": zod.string().nullish(),
+  "wireRoutingNumber": zod.string().nullish(),
+  "wireAccountNumber": zod.string().nullish(),
+  "wireSwiftCode": zod.string().nullish(),
+  "wireAccountName": zod.string().nullish()
 })
 
 

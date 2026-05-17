@@ -850,6 +850,19 @@ paths:
                 items:
                   $ref: "#/components/schemas/ActivityItem"
 
+  /admin/payment-settings/public:
+    get:
+      operationId: getPublicPaymentSettings
+      tags: [admin]
+      summary: Get public payment info (no auth required)
+      responses:
+        "200":
+          description: Public payment settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSettings"
+
   /admin/payment-settings:
     get:
       operationId: getPaymentSettings
@@ -1912,6 +1925,48 @@ components:
           type: boolean
         fullPaymentEnabled:
           type: boolean
+        btcAddress:
+          type: string
+          nullable: true
+        ethAddress:
+          type: string
+          nullable: true
+        usdcAddress:
+          type: string
+          nullable: true
+        usdtAddress:
+          type: string
+          nullable: true
+        paypalEmail:
+          type: string
+          nullable: true
+        cashappHandle:
+          type: string
+          nullable: true
+        zelleInfo:
+          type: string
+          nullable: true
+        chimeHandle:
+          type: string
+          nullable: true
+        venmoHandle:
+          type: string
+          nullable: true
+        wireBankName:
+          type: string
+          nullable: true
+        wireRoutingNumber:
+          type: string
+          nullable: true
+        wireAccountNumber:
+          type: string
+          nullable: true
+        wireSwiftCode:
+          type: string
+          nullable: true
+        wireAccountName:
+          type: string
+          nullable: true
       required: [defaultInterestRate, minDownPaymentPercent, maxLoanTermMonths, processingFeePercent, acceptedPaymentMethods, installmentEnabled, fullPaymentEnabled]
 
     PaymentSettingsUpdate:
@@ -1933,6 +1988,48 @@ components:
           type: boolean
         fullPaymentEnabled:
           type: boolean
+        btcAddress:
+          type: string
+          nullable: true
+        ethAddress:
+          type: string
+          nullable: true
+        usdcAddress:
+          type: string
+          nullable: true
+        usdtAddress:
+          type: string
+          nullable: true
+        paypalEmail:
+          type: string
+          nullable: true
+        cashappHandle:
+          type: string
+          nullable: true
+        zelleInfo:
+          type: string
+          nullable: true
+        chimeHandle:
+          type: string
+          nullable: true
+        venmoHandle:
+          type: string
+          nullable: true
+        wireBankName:
+          type: string
+          nullable: true
+        wireRoutingNumber:
+          type: string
+          nullable: true
+        wireAccountNumber:
+          type: string
+          nullable: true
+        wireSwiftCode:
+          type: string
+          nullable: true
+        wireAccountName:
+          type: string
+          nullable: true
 
     SiteSettings:
       type: object
