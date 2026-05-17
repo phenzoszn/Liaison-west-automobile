@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, Redirect } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Layout } from "@/components/layout";
 import {
@@ -11,14 +11,7 @@ export function AdminLayout({ children, title }: { children: React.ReactNode; ti
   const { user, logout } = useAuth();
 
   if (!user || (user.role !== "admin" && user.role !== "agent")) {
-    return (
-      <Layout>
-        <div className="container py-24 text-center">
-          <h2 className="text-2xl font-serif text-white mb-4">Unauthorized Access</h2>
-          <p className="text-muted-foreground">You do not have permission to view this page.</p>
-        </div>
-      </Layout>
-    );
+    return <Redirect to="/admin/login" />;
   }
 
   const adminNavItems = [

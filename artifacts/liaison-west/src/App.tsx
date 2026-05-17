@@ -9,6 +9,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Login from "@/pages/login";
 import AgentLogin from "@/pages/agent-login";
+import AdminLogin from "@/pages/admin-login";
 import Inventory from "@/pages/inventory";
 import Car from "@/pages/car";
 import Finance from "@/pages/finance";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/agent/login" component={AgentLogin} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/inventory" component={Inventory} />
       <Route path="/car/:id" component={Car} />
       <Route path="/finance" component={Finance} />
