@@ -77,7 +77,7 @@ router.post("/agent-login", async (req, res) => {
       res.status(401).json({ error: "Invalid credentials" });
       return;
     }
-    if (user.role !== "agent") {
+    if (user.role !== "agent" && user.role !== "admin") {
       res.status(401).json({ error: "Not an agent account" });
       return;
     }
