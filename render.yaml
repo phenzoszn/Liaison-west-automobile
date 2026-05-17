@@ -1,0 +1,55 @@
+# Render Blueprint — Liaison West Automobiles
+# Deploy at: https://dashboard.render.com/blueprints → "New Blueprint Instance"
+#
+# Before deploying, fill in these values in the Render dashboard or .env:
+#   DATABASE_URL      — your PostgreSQL connection string
+#   SESSION_SECRET    — a long random string for signing auth tokens
+#   ALLOWED_ORIGIN    — your frontend domain, e.g. https://liaisonwest.com
+#   VITE_API_BASE_URL — your API service URL, e.g. https://liaisonwest-api.onrender.com
+#
+# Object storage (car photo uploads) uses Replit App Storage (GCS).
+# On Render, set these env vars from your Replit project's Secrets panel:
+#   DEFAULT_OBJECT_STORAGE_BUCKET_ID
+#   PUBLIC_OBJECT_SEARCH_PATHS
+#   PRIVATE_OBJECT_DIR
+
+services:
+  # ── API Server (Express) ──────────────────────────────────────────────────
+  - type: web
+    name: liaisonwest-api
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install -g pnpm@10 && pnpm install --frozen-lockfile && pnpm --filter @workspace/api-server run build
+    startCommand: node artifacts/api-server/dist/index.mjs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: DEFAULT_OBJECT_STORAGE_BUCKET_ID
+        sync: false
+      - key: PUBLIC_OBJECT_SEARCH_PATHS
+        sync: false
+      - key: PRIVATE_OBJECT_DIR
+        sync: false
+
+  # ── Frontend (Vite SPA) ───────────────────────────────────────────────────
+  - type: web
+    name: liaisonwest-web
+    runtime: static
+    region: oregon
+    plan: free
+    buildCommand: npm install -g pnpm@10 && pnpm install --frozen-lockfile && pnpm --filter @workspace/liaison-west run build
+    staticPublishPath: artifacts/liaison-west/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

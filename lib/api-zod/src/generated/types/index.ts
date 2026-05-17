@@ -78,6 +78,8 @@ export * from './paymentSettings';
 export * from './paymentSettingsUpdate';
 export * from './siteSettings';
 export * from './siteSettingsUpdate';
+export * from './uploadUrlRequest';
+export * from './uploadUrlResponse';
 export * from './user';
 export * from './userRegisterInput';
 export * from './userRole';

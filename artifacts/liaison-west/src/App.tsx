@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { setAuthTokenGetter, setBaseUrl } from "@workspace/api-client-react";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Login from "@/pages/login";
@@ -32,6 +32,11 @@ import Inspection from "@/pages/inspection";
 import AuctionPage from "@/pages/auction";
 import AdminAuctions from "@/pages/admin-auctions";
 import AdminInspectionBookings from "@/pages/admin-inspection-bookings";
+
+// Point API calls at a remote server when VITE_API_BASE_URL is set (e.g. on Render)
+if (import.meta.env.VITE_API_BASE_URL) {
+  setBaseUrl(import.meta.env.VITE_API_BASE_URL);
+}
 
 // Attach the stored token to every API request as a Bearer header
 setAuthTokenGetter(() => localStorage.getItem("lw_token"));
