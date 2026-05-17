@@ -16,7 +16,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, Redirect } from "wouter";
 
 type Inspection = {
   id: number; orderId: number; inspectorName: string; inspectorEmail: string;
@@ -84,7 +84,7 @@ export default function Account() {
     );
   };
 
-  if (!user) return null;
+  if (!user) return <Redirect to="/login" />;
 
   const approvedLoans = (loans ?? []).filter((l) => l.status === "approved");
 
